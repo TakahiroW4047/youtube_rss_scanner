@@ -2,7 +2,7 @@ use reqwest;
 use tokio;
 use scraper::{Html, Selector};
 use std::error::Error;
-use std::io;
+use std::env;
 
 async fn get_rss_url(url: &str) -> Result<String, Box<dyn Error>> {
     let body = reqwest::get(url).await?.text().await?;
@@ -26,17 +26,12 @@ async fn get_rss_url(url: &str) -> Result<String, Box<dyn Error>> {
 
 fn main() -> Result<(), Box<dyn Error>> {
     const BASE_URL: &str = "https://youtube.com";
-    let mut channel_name = String::new();
-    io::stdin()
-        .read_line(&mut channel_name)
-        .expect("I expected a name");
-    channel_name = channel_name.trim().to_string();
+    let args: Vec<String> = env::args().collect();
+    let channel_name = &args[1];
     let full_url = format!("{BASE_URL}/{channel_name}");
-
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?;
-
     let rss = rt.block_on(get_rss_url(&full_url))?;
     println!("{rss}");
     Ok(())
